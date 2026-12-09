@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../dist/hero-video.js'), 'utf8');
 
-function setup({reduced = false, saveData = false, mobile = false, observer = true} = {}) {
+function setup({reduced = false, saveData = false, mobile = false, observer = true, loaded = true} = {}) {
   const listeners = new Map();
   const classes = new Set();
   let bounds = {top: 0, bottom: 600};
@@ -39,8 +39,9 @@ function setup({reduced = false, saveData = false, mobile = false, observer = tr
     addEventListener(name, fn) { this.click = fn; }
   };
   const motion = {matches: reduced, addEventListener(name, fn) { this.change = fn; }};
+  let onLoad;
   const document = {
-    hidden: false,
+    hidden: false, readyState: loaded ? 'complete' : 'interactive',
     querySelector(selector) { return {'.paper-hero': hero, '#hero-video': video, '#hero-video-toggle': button}[selector]; },
     addEventListener(name, fn) { this[name] = fn; }
   };
@@ -49,7 +50,10 @@ function setup({reduced = false, saveData = false, mobile = false, observer = tr
     document, navigator: {connection: {saveData}},
     matchMedia(query) { return query.includes('reduced-motion') ? motion : {matches: mobile}; },
     window: { ...(observer ? {IntersectionObserver: true} : {}), innerHeight: 800,
-      addEventListener(name, fn) { assert.equal(name, 'scroll'); onScroll = fn; } },
+      addEventListener(name, fn) {
+        if (name === 'load') { onLoad = fn; return; }
+        assert.equal(name, 'scroll'); onScroll = fn;
+      } },
     requestAnimationFrame(fn) { fn(); },
     IntersectionObserver: class {
       constructor(fn) { intersection = fn; }
@@ -59,6 +63,7 @@ function setup({reduced = false, saveData = false, mobile = false, observer = tr
   return {
     video, button, label, pauseIcon, playIcon, classes,
     view(ratio) { intersection([{isIntersecting: ratio > 0, intersectionRatio: ratio}]); },
+    load() { document.readyState = 'complete'; onLoad(); },
     scroll(top, bottom) { bounds = {top, bottom}; onScroll(); },
     hide(hidden) { document.hidden = hidden; document.visibilitychange(); },
     reduce(matches) { motion.matches = matches; motion.change(); }
@@ -79,6 +84,24 @@ test('silent responsive playback starts only when the hero is visible', () => {
     assert.equal(p.pauseIcon.hidden, false);
     assert.equal(p.playIcon.hidden, true);
   }
+});
+
+test('automatic playback waits for the page load, so the poster stays the largest paint', () => {
+  const p = setup({loaded: false});
+  p.view(1);
+  assert.equal(p.video.src, undefined);
+  assert.equal(p.video.paused, true);
+  p.load();
+  assert.equal(p.video.src, 'desktop.mp4');
+  assert.equal(p.video.paused, false);
+});
+
+test('an explicit Play before the page load starts the clip at once', () => {
+  const p = setup({loaded: false});
+  p.view(1);
+  p.button.click();
+  assert.equal(p.video.src, 'desktop.mp4');
+  assert.equal(p.video.paused, false);
 });
 
 test('manual pause persists across scroll and tab changes; Play continues at the same time', () => {

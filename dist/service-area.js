@@ -3,8 +3,29 @@
   if (!element) return;
   const fallback = document.querySelector('#map-fallback');
   const reset = document.querySelector('.map-reset');
+  // Leaflet (about 150 KB) loads only when the map nears the viewport. Its stylesheet goes
+  // ahead of the page's own, the cascade order it had as a <link> in the head.
+  function load(tag, attributes) {
+    return new Promise((resolve, reject) => {
+      const node = Object.assign(document.createElement(tag), attributes);
+      node.onload = resolve;
+      node.onerror = () => reject(new Error('Map library unavailable'));
+      if (tag === 'link') {
+        const pageStyles = document.querySelector('link[rel="stylesheet"]');
+        if (pageStyles) pageStyles.before(node); else document.head.append(node);
+      } else document.head.append(node);
+    });
+  }
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    return Promise.all([
+      load('link', {rel: 'stylesheet', href: 'vendor/leaflet/leaflet.css'}),
+      load('script', {src: 'vendor/leaflet/leaflet.js'}),
+    ]);
+  }
   async function initialize() {
     try {
+      await loadLeaflet();
       if (!window.L) throw new Error('Map library unavailable');
       const [boundaryResponse, placesResponse] = await Promise.all([
         fetch('assets/map/service-area.geojson'), fetch('assets/map/places.json')
@@ -43,7 +64,7 @@
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {observer.disconnect(); initialize();}
-    }, {rootMargin:'250px'});
+    }, {rootMargin:'600px'});
     observer.observe(element);
   } else initialize();
 })();

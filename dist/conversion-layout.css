@@ -1,7 +1,10 @@
 /* One quote form, concise hero copy, and one section for customer reviews. */
 .paper-hero { min-height: 0; padding-bottom: 40px; background-color: white; }
+/* hero-layout.js sets --hero-media-height. Until it runs, the backdrop is a little taller than
+   that result but never fills the whole screen: Chrome skips a full-screen image as the page's
+   largest paint, which made the later video frame the LCP instead of the poster. */
 .paper-hero .hero-media,
-.paper-hero::before { bottom: auto; height: var(--hero-media-height, 100%); }
+.paper-hero::before { bottom: auto; height: var(--hero-media-height, min(640px, 85vh)); }
 .paper-header { width: calc(100% - 64px); max-width: 1280px; min-height: 88px; padding-block: 6px; margin: 20px auto 0; box-shadow: 0 12px 32px #10253224; }
 .conversion-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px; width: calc(100% - 96px); max-width: 1180px; margin: 36px auto 0; }
 .conversion-hero-grid .paper-hero-content { align-self: start; align-items: flex-start; padding: 28px 0 0; gap: 22px; text-align: left; }
@@ -11,13 +14,21 @@
 .conversion-hero-grid .paper-description { max-width: 420px; font-size: 18px; line-height: 1.65; }
 .conversion-hero-grid .consultation-anchor { min-width: 0; }
 .conversion-hero-grid .hardwood-form { padding: 26px; border-radius: 24px; box-shadow: 0 12px 36px #071b2320; }
-.conversion-hero-grid .hardwood-form-heading { margin-bottom: 20px; text-align: left; }
+.conversion-hero-grid .hardwood-form-heading { margin-bottom: 16px; text-align: left; }
 .conversion-hero-grid .hardwood-form-heading h2 { color: var(--ink); font: 500 29px/1.2 Manrope, Arial, sans-serif; letter-spacing: -.035em; }
 .conversion-hero-grid .hardwood-form-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .conversion-hero-grid .hardwood-field label { margin-bottom: 5px; font-size: 14px; line-height: 1.5; }
 .conversion-hero-grid .hardwood-field input { height: 48px; padding: 11px 13px; background: #fff; border-color: #8b969f; }
-.conversion-hero-grid .hardwood-field input::placeholder { color: #66716b; }
+/* Lighter placeholders, so the examples don't read as typed answers. */
+.conversion-hero-grid .hardwood-field input::placeholder { color: #8a8f98; opacity: 1; }
 .conversion-hero-grid .hardwood-submit { margin-top: 18px; min-height: 52px; }
+/* Google rating beside the form, and what happens after the button. */
+.conversion-hero-grid .form-rating { margin-top: 6px; font-size: 14px; line-height: 1.5; }
+.conversion-hero-grid .form-rating a { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; color: var(--ink); text-decoration: none; }
+.conversion-hero-grid .form-rating a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.conversion-hero-grid .form-rating-stars { color: #e8a317; letter-spacing: 1px; font-size: 15px; }
+.conversion-hero-grid .form-next-step { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
+.conversion-hero-grid .form-next-step + .form-legal { margin-top: 4px; }
 .conversion-hero-grid .lead-form-turnstile { margin-top: 8px; }
 .conversion-hero-grid .form-legal { margin-top: 10px; text-align: center; font-size: 14px; line-height: 1.5; }
 .conversion-hero-grid .form-legal a { display: inline-block; min-height: 28px; padding: 3px 8px; }
@@ -62,6 +73,8 @@
   .reviews-track { grid-auto-columns: calc((100% - 16px) / 2); }
 }
 @media (max-width: 800px) {
+  .paper-hero .hero-media,
+  .paper-hero::before { height: var(--hero-media-height, min(560px, 85vh)); }
   .paper-header { width: calc(100% - 28px); min-height: 83px; margin-top: 14px; }
   .paper-hero { padding-bottom: 36px; }
   .paper-hero::before { background: #102532b3; }
@@ -80,6 +93,7 @@
   .reviews-summary { margin-bottom: 0; }
 }
 @media (max-width: 700px) {
+  .hardwood-consultation { background-image: linear-gradient(105deg, #142b3cf5, #173446d9), url('assets/installations/living-room-roller-shades-raised-640.webp'); }
   .conversion-hero-grid .paper-hero-content { align-items: center; text-align: center; }
   .conversion-hero-grid .hardwood-form-heading { text-align: center; }
   .hardwood-section h2,
@@ -116,6 +130,9 @@
   .paper-header-button { min-width: 104px; padding-inline: 12px; }
 }
 @media (max-width: 355px) {
+  .conversion-hero-grid .form-rating { font-size: 13px; }
+  .conversion-hero-grid .form-rating a { gap: 5px; }
+  .conversion-hero-grid .form-rating-stars { font-size: 13px; letter-spacing: 0; }
   .paper-logo { width: 112px; }
   .paper-header-actions { gap: 6px; }
   .paper-header-phone { width: 44px; height: 44px; }
