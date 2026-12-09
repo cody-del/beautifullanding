@@ -12,6 +12,10 @@
   const saveData = navigator.connection?.saveData;
   let wantsPlayback = !motion.matches && !saveData;
   let inView = !('IntersectionObserver' in window);
+  // The poster image is the page's largest paint. Automatic playback waits until the
+  // page has loaded, so the clip neither competes with it for bandwidth nor replaces it
+  // as the largest paint. An explicit Play click starts at once.
+  let ready = false;
 
   function updateControl() {
     const playing = !video.paused;
@@ -21,7 +25,7 @@
   }
 
   function syncPlayback() {
-    if (!wantsPlayback || !inView || document.hidden) {
+    if (!ready || !wantsPlayback || !inView || document.hidden) {
       video.pause();
       return;
     }
@@ -41,6 +45,7 @@
   }
 
   button.addEventListener('click', () => {
+    ready = true;
     wantsPlayback = video.paused;
     syncPlayback();
   });
@@ -82,5 +87,11 @@
 
   button.hidden = false;
   updateControl();
-  syncPlayback();
+  // Two animation frames after load give the poster a paint before the video request starts.
+  const start = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    ready = true;
+    syncPlayback();
+  }));
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, {once: true});
 })();

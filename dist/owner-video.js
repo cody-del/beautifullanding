@@ -35,6 +35,8 @@ ownerVideoButton.addEventListener('click', () => {
       ? ownerVideo.dataset.sourceMobile
       : ownerVideo.dataset.sourceDesktop;
   }
+  // The poster is assigned here too: a <video poster> downloads with the page even while hidden.
+  if (!ownerVideo.getAttribute('poster') && ownerVideo.dataset.poster) ownerVideo.poster = ownerVideo.dataset.poster;
   ownerVideo.hidden = false;
   ownerVideoButton.hidden = true;
   ownerVideo.focus({preventScroll: true});
