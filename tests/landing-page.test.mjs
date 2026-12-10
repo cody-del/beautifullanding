@@ -66,6 +66,16 @@ test('the mobile Call / Free Quote bar is hidden while the form is on screen and
   page.form(true); assert.equal(page.bar.hidden, true);
 });
 
+test('the mobile bar call link shows the number it dials, so Google call tracking can swap it', async () => {
+  const bar = html.slice(html.indexOf('<nav class="mobile-conversion-bar"'), html.indexOf('</nav>', html.indexOf('<nav class="mobile-conversion-bar"')));
+  assert.match(bar, /<a class="mobile-action mobile-action-call" href="tel:\+12602226467" aria-label="Call Beautiful Blinds and Shades at \(260\) 222-6467"><svg[^]*<\/svg><span>Call \(260\) 222-6467<\/span><\/a>/);
+  assert.match(html, /'phone_conversion_number': '\(260\) 222-6467'/);
+  // One line on small phones: the call side sizes to its text and never wraps.
+  const css = await readFile(new URL('conversion-layout.css', dist), 'utf8');
+  assert.match(css, /\.mobile-conversion-bar \{ grid-template-columns: auto minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.mobile-action-call \{ white-space: nowrap; \}/);
+});
+
 test('without IntersectionObserver the mobile bar is simply shown', () => {
   assert.equal(mobileBar({observer: false}).bar.hidden, false);
 });
