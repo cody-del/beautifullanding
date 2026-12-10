@@ -1250,9 +1250,12 @@ body{color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}a{t
   .paper-header-phone { display: inline-flex; width: 46px; height: 46px; flex: none; }
   .paper-header-phone svg { width: 22px; height: 22px; }
   .paper-header-button { min-width: 112px; min-height: 46px; padding: 12px 16px; font-size: 13px; }
-  .mobile-conversion-bar { grid-template-columns: .85fr 1.15fr; }
+  /* The call side shows the number (Google call tracking swaps it for ad visitors), so it takes the
+     width its one line needs and Free Quote gets the rest. */
+  .mobile-conversion-bar { grid-template-columns: auto minmax(0, 1fr); }
   .mobile-action { min-height: 54px; font-size: 16px; }
-  .mobile-action-call svg { width: 20px; height: 20px; }
+  .mobile-action-call { white-space: nowrap; }
+  .mobile-action-call svg { width: 20px; height: 20px; flex: none; }
   body:has(.hardwood-form:focus-within) .mobile-conversion-bar,
   body:has(dialog[open]) .mobile-conversion-bar { display: none; }
 }
@@ -1276,4 +1279,10 @@ body{color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}a{t
   .paper-header-actions { gap: 6px; }
   .paper-header-phone { width: 44px; height: 44px; }
   .paper-header-button { min-width: 98px; font-size: 12px; padding-inline: 10px; }
+}
+/* Small phones: a slightly smaller bar so "Call (260) 222-6467" and Free Quote both stay on one line. */
+@media (max-width: 360px) {
+  .mobile-conversion-bar { gap: 8px; padding-inline: 12px; }
+  .mobile-action { gap: 6px; padding-inline: 10px; font-size: 14px; }
+  .mobile-action-call svg { width: 18px; height: 18px; }
 }

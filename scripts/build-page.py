@@ -144,7 +144,7 @@ html = f'''<!doctype html>
 </div></section>
 
 </main><footer class="footer"><div><strong>Beautiful Blinds &amp; Shades</strong><br>Fort Wayne &amp; Northeast Indiana</div><div class="footer-links"><a href="tel:+12602226467">(260) 222-6467</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-service/">Terms of Service</a></div><span>© 2026 Beautiful Blinds &amp; Shades</span></footer>
-<nav class="mobile-conversion-bar" aria-label="Quick contact" hidden><a class="mobile-action mobile-action-call" href="tel:+12602226467" aria-label="Call Beautiful Blinds and Shades at (260) 222-6467">{PHONE}<span>Call</span></a><a class="mobile-action mobile-action-quote" href="#consultation">Free Quote</a></nav>
+<nav class="mobile-conversion-bar" aria-label="Quick contact" hidden><a class="mobile-action mobile-action-call" href="tel:+12602226467" aria-label="Call Beautiful Blinds and Shades at (260) 222-6467">{PHONE}<span>Call (260) 222-6467</span></a><a class="mobile-action mobile-action-quote" href="#consultation">Free Quote</a></nav>
 <script src="reviews.js" defer></script><script src="gallery.js" defer></script><script src="form.js" defer></script><script src="hero-layout.js" defer></script><script src="hero-video.js" defer></script><script src="owner-video.js" defer></script><script src="mobile-bar.js" defer></script><script src="service-area.js" defer></script></body></html>'''
 (OUT / 'index.html').write_text(html)
 print(f'Built page with {len(reviews)} sourced reviews, {len(photos)} client installation photos, and one outline around all {len(places["places"])} service communities.')
