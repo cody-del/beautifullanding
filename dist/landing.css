@@ -944,8 +944,11 @@
 .product-motorized-shades .shade-carousel-next{right:18px}
 .product-motorized-shades .shade-carousel-arrow:focus-visible,.product-motorized-shades .shade-carousel-slide:focus-visible,.product-motorized-shades .shade-carousel-dot:focus-visible{outline:3px solid #c67b1c;outline-offset:4px}
 @media(hover:hover) and (pointer:fine){.product-motorized-shades .shade-carousel-arrow:hover{background:#adcf87;transform:scale(1.06)}.product-motorized-shades .shade-carousel-slide.is-prev:hover,.product-motorized-shades .shade-carousel-slide.is-next:hover{opacity:.76}}
-.product-motorized-shades .shade-carousel-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:20px}
-.product-motorized-shades .shade-carousel-dot{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#c9c9c9;cursor:pointer;transition:width .2s ease,background .2s ease}
+/* Dots stay 10 px to look at; an invisible ::before gives each a 24x24 px tap area (WCAG 2.2 2.5.8).
+   The 14 px gap keeps neighbouring tap areas from overlapping. */
+.product-motorized-shades .shade-carousel-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:20px}
+.product-motorized-shades .shade-carousel-dot{position:relative;width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#c9c9c9;cursor:pointer;transition:width .2s ease,background .2s ease}
+.product-motorized-shades .shade-carousel-dot::before{content:'';position:absolute;inset:-7px}
 .product-motorized-shades .shade-carousel-dot[aria-current="true"]{width:30px;border-radius:999px;background:#bfdd9f}
 .product-motorized-shades .shade-carousel-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:700px){

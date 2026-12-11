@@ -40,14 +40,17 @@ function humanCheck(form) {
         callback: () => { issuedAt = Date.now(); },
         'before-interactive-callback': () => {
           needsTick = true;
-          note.textContent = 'One quick check: tap the box below the button.';
+          note.textContent = 'One quick check: tick the box below the button.';
           container.classList.add('is-interactive');
           // Scroll only while the visitor is in the form (typing, or just pressed the button). A
           // challenge that appears while they are still reading must not move the page on its own.
           if (form.contains(document.activeElement)) container.scrollIntoView?.({block: 'nearest'});
         },
+        // Cloudflare's success box stays on screen after the tick. Emptying the note here
+        // collapsed its line and margin, so the box jumped up about 37 px; swapping the text
+        // keeps the height and tells screen readers (same polite live region) it worked.
         'after-interactive-callback': () => {
-          note.textContent = '';
+          note.textContent = 'Thanks — check complete.';
         },
         'error-callback': () => { failed = true; },
       });
