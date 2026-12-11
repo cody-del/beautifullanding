@@ -118,3 +118,13 @@ test('tracking and the spam check are unchanged in the head', () => {
   assert.match(head, /if \(location.hostname === 'go.beautifulblindsandshades.com'\) gtag\('config', 'G-TBE6JC5ZYG'\);/);
   assert.match(head, /<meta name="robots" content="noindex,nofollow">/);
 });
+
+test('gallery dots keep their 10 px look but get 24x24 px tap areas that do not overlap (WCAG 2.2 2.5.8)', async () => {
+  const css = await readFile(new URL('landing.css', dist), 'utf8');
+  const rule = selector => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`))?.[1] ?? '';
+  const dot = rule('.product-motorized-shades .shade-carousel-dot');
+  assert.match(dot, /position:relative;width:10px;height:10px/);
+  // inset -7 px around a 10 px dot = 24 px; a 14 px gap means two 24 px areas only touch.
+  assert.match(rule('.product-motorized-shades .shade-carousel-dot::before'), /content:'';position:absolute;inset:-7px/);
+  assert.match(rule('.product-motorized-shades .shade-carousel-dots'), /gap:14px/);
+});
