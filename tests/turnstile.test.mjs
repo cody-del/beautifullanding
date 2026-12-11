@@ -94,22 +94,34 @@ function loadHumanCheck({hostname = 'example.netlify.app', turnstile, scriptFail
   const clock = {now: 1000};
   const scripts = [];
   const window = {location: {hostname}};
+  // What humanCheck() put after the submit button, in order, and what it scrolled into view.
+  const placed = {before: [], after: [], scrolled: []};
+  const element = tag => {
+    const classes = new Set();
+    const el = {
+      tag, className: '', textContent: '', attributes: {},
+      setAttribute(name, value) { el.attributes[name] = value; },
+      classList: {add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name)},
+      scrollIntoView(options) { placed.scrolled.push([el.className, options]); },
+    };
+    return el;
+  };
   const context = {
     window, location: window.location,
     document: {
-      createElement: () => ({}),
+      createElement: element,
       head: {append: script => {
         scripts.push(script.src);
         queueMicrotask(() => { if (scriptFails) script.onerror(); else { window.turnstile = turnstile; window.onTurnstileLoad(); } });
       }},
     },
-    form: {querySelector: () => ({before() {}})},
+    form: {querySelector: () => ({before: (...nodes) => placed.before.push(...nodes), after: (...nodes) => placed.after.push(...nodes)})},
     // humanCheck's own waits (the 8-second wait for a token) run instantly here.
     setTimeout: callback => setImmediate(callback),
     Date: {now: () => clock.now},
   };
   vm.runInNewContext(`${clientSource.slice(start, end)}\nthis.siteKey = TURNSTILE_SITE_KEY; this.check = humanCheck(form);`, context);
-  return {check: context.check, siteKey: context.siteKey, scripts, clock};
+  return {check: context.check, siteKey: context.siteKey, scripts, clock, placed};
 }
 
 // A stub widget that issues token-1, token-2, ... and counts resets; each reset issues the next token.
@@ -145,6 +157,41 @@ test('the widget uses the live key only on the live hosts, invisible unless Clou
   assert.equal(await check.token(), 'token-1');
   check.reset();
   assert.equal(widget.resets, 1);
+});
+
+test('the widget goes below the submit button, still in the form, with a note shown only during a challenge', async () => {
+  // Above the button, a challenge appearing (about 65 px) pushed the button down after the page
+  // had settled: a layout shift the visitor didn't cause.
+  const widget = stubWidget({tick: true, token: ''});
+  const {placed} = loadHumanCheck({turnstile: widget.turnstile});
+  assert.deepEqual(placed.before, []);
+  assert.deepEqual(placed.after.map(el => el.className), ['lead-form-turnstile-note', 'lead-form-turnstile']);
+  const [note, container] = placed.after;
+  assert.equal(note.tag, 'p');
+  assert.equal(note.attributes['aria-live'], 'polite');
+  assert.equal(note.textContent, '');
+  await settle();
+  // stubWidget({tick: true}) calls before-interactive-callback from render().
+  assert.equal(note.textContent, 'One quick check: tap the box below the button.');
+  assert.ok(container.classList.contains('is-interactive'));
+  assert.equal(JSON.stringify(placed.scrolled), JSON.stringify([['lead-form-turnstile', {block: 'nearest'}]]));
+  widget.options['after-interactive-callback']();
+  assert.equal(note.textContent, '');
+});
+
+test('without a challenge the note stays empty and nothing scrolls', async () => {
+  const {placed} = loadHumanCheck({turnstile: stubWidget().turnstile});
+  await settle();
+  assert.equal(placed.after[0].textContent, '');
+  assert.deepEqual(placed.scrolled, []);
+});
+
+test('the Turnstile styles give the widget a small gap below the button only once it shows', () => {
+  const css = readFileSync(new URL('../dist/landing.css', import.meta.url), 'utf8');
+  assert.match(css, /\.lead-form-turnstile\.is-interactive\{margin-top:8px;min-height:65px\}/);
+  assert.match(css, /\.conversion-hero-grid \.lead-form-turnstile \{ margin-top: 0; \}/);
+  assert.match(css, /\.hardwood-form \.lead-form-turnstile-note:empty\{margin:0\}/);
+  assert.doesNotMatch(css, /\.lead-form-turnstile\{margin-top/);
 });
 
 test('a script that fails to load gives an empty token, so the lead still goes to the server', async () => {

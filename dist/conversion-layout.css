@@ -29,7 +29,9 @@
 .conversion-hero-grid .form-rating-stars { color: #e8a317; letter-spacing: 1px; font-size: 15px; }
 .conversion-hero-grid .form-next-step { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
 .conversion-hero-grid .form-next-step + .form-legal { margin-top: 4px; }
-.conversion-hero-grid .lead-form-turnstile { margin-top: 8px; }
+/* Under the button: no gap while Turnstile is invisible, a small one once Cloudflare asks for a tick. */
+.conversion-hero-grid .lead-form-turnstile { margin-top: 0; }
+.conversion-hero-grid .lead-form-turnstile.is-interactive { margin-top: 8px; }
 .conversion-hero-grid .form-legal { margin-top: 10px; text-align: center; font-size: 14px; line-height: 1.5; }
 .conversion-hero-grid .form-legal a { display: inline-block; min-height: 28px; padding: 3px 8px; }
 .conversion-hero-grid :is(input, button, .form-status) { scroll-margin-block: 28px 110px; }
