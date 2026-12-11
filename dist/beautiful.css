@@ -35,7 +35,7 @@ body{color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}a{t
   .mobile-action:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   body:has(.hardwood-form input:focus) .mobile-conversion-bar{display:none}
   .paper-hero-content{padding-top:36px;padding-bottom:36px;gap:18px}
-  .paper-hero-content .paper-eyebrow{font-size:11px;letter-spacing:.08em}
+  .paper-hero-content .paper-eyebrow{font-size:12px;letter-spacing:.08em}
   .hardwood-section{padding-block:40px}
   .hardwood-section .hardwood-eyebrow{margin-bottom:14px}
   .hardwood-made-grid,.motorized-grid,.owner-intro-grid{gap:24px}

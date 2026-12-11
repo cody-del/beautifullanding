@@ -128,3 +128,29 @@ test('gallery dots keep their 10 px look but get 24x24 px tap areas that do not 
   assert.match(rule('.product-motorized-shades .shade-carousel-dot::before'), /content:'';position:absolute;inset:-7px/);
   assert.match(rule('.product-motorized-shades .shade-carousel-dots'), /gap:14px/);
 });
+
+// December 12 quick fixes: placeholder contrast, a link back to the main site, a 12 px hero eyebrow.
+const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+test('form placeholders reach 4.5:1 on the white field but stay lighter than typed text (WCAG 2.2 1.4.3)', async () => {
+  const css = await readFile(new URL('conversion-layout.css', dist), 'utf8');
+  const color = css.match(/\.conversion-hero-grid \.hardwood-field input::placeholder \{ color: (#[0-9a-f]{6}); opacity: 1; \}/)?.[1];
+  assert.ok(color, 'placeholder rule');
+  assert.match(css, /\.conversion-hero-grid \.hardwood-field input \{[^}]*background: #fff;/);
+  assert.ok(contrast(color, '#ffffff') >= 4.5, `${color} is ${contrast(color, '#ffffff').toFixed(2)}:1`);
+  assert.ok(contrast(color, '#ffffff') < contrast('#262623', '#ffffff') / 2, 'placeholder still reads lighter than typed text');
+});
+
+test('the footer links back to the main website, same tab, like the other footer links', () => {
+  const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+  assert.ok(footer.includes('<a href="/terms-of-service/">Terms of Service</a><a href="https://www.beautifulblindsandshades.com/">beautifulblindsandshades.com</a></div>'));
+});
+
+test('the hero eyebrow stays at least 12 px on phones', async () => {
+  const css = await readFile(new URL('beautiful.css', dist), 'utf8');
+  const sizes = [...css.matchAll(/\.paper-hero-content \.paper-eyebrow\{[^}]*font-size:(\d+)px/g)].map(([, px]) => +px);
+  assert.deepEqual(sizes, [13, 12]);
+});
