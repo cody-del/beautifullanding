@@ -58,4 +58,8 @@ body{color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}a{t
 @media print{.mobile-conversion-bar{display:none}}
 /* Thank-you state after a lead reaches GHL: the same white card as the quote form. */
 .hardwood-form-success{background:#fff;border-color:var(--line);color:var(--ink);text-align:center}.hardwood-form-success h3{font-size:25px;line-height:1.35}.hardwood-form-success p{color:var(--muted);font-size:17px}.hardwood-success-mark{color:var(--green);font-size:40px}.hardwood-form-success a{display:inline-block;margin-top:24px;color:var(--link);font-size:15px;font-weight:600;text-decoration:underline}.hardwood-form-success:focus{outline:none}
-.lead-form-turnstile{margin-top:22px;max-width:100%}.lead-form-turnstile:empty{display:none}.lead-form-turnstile+.hardwood-submit,.hardwood-form .lead-form-turnstile+.hardwood-submit{margin-top:14px}
+/* Turnstile sits BELOW the submit button, invisible unless Cloudflare asks for a tick. form.js adds
+   .is-interactive then; the min-height reserves the widget's 65px so scrolling it into view lands right.
+   The polite note above it takes no space while empty. */
+.lead-form-turnstile{max-width:100%}.lead-form-turnstile:empty{display:none}.lead-form-turnstile.is-interactive{margin-top:8px;min-height:65px}
+.hardwood-form .lead-form-turnstile-note{margin:8px 0 0;font-size:14px;line-height:1.4;text-align:center}.hardwood-form .lead-form-turnstile-note:empty{margin:0}

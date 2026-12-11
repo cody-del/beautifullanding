@@ -14,9 +14,17 @@ function humanCheck(form) {
   // the tab open while filling the form could otherwise send a stale one ("timeout-or-duplicate").
   let issuedAt = 0;
   try {
+    // The widget sits BELOW the submit button. In interaction-only mode it is empty for most
+    // visitors; when Cloudflare does ask for a tick (about 65 px), it used to appear above the
+    // button and push it down after the page had settled, a layout shift the visitor didn't
+    // cause. Below the button nothing moves. It stays inside the form, so the
+    // cf-turnstile-response input is still the form's. The polite note says where the box is.
     const container = document.createElement('div');
     container.className = 'lead-form-turnstile';
-    form.querySelector('button[type="submit"]').before(container);
+    const note = document.createElement('p');
+    note.className = 'lead-form-turnstile-note';
+    note.setAttribute('aria-live', 'polite');
+    form.querySelector('button[type="submit"]').after(note, container);
     turnstileLoaded ??= new Promise((resolve, reject) => {
       window.onTurnstileLoad = resolve;
       const script = document.createElement('script');
@@ -30,7 +38,17 @@ function humanCheck(form) {
         sitekey: TURNSTILE_SITE_KEY, action: 'quote', size: 'flexible', appearance: 'interaction-only',
         'refresh-expired': 'auto',
         callback: () => { issuedAt = Date.now(); },
-        'before-interactive-callback': () => { needsTick = true; },
+        'before-interactive-callback': () => {
+          needsTick = true;
+          note.textContent = 'One quick check: tap the box below the button.';
+          container.classList.add('is-interactive');
+          // Scroll only while the visitor is in the form (typing, or just pressed the button). A
+          // challenge that appears while they are still reading must not move the page on its own.
+          if (form.contains(document.activeElement)) container.scrollIntoView?.({block: 'nearest'});
+        },
+        'after-interactive-callback': () => {
+          note.textContent = '';
+        },
         'error-callback': () => { failed = true; },
       });
     }).catch(() => { failed = true; });
