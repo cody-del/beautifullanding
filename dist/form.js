@@ -42,7 +42,9 @@ function humanCheck(form) {
           needsTick = true;
           note.textContent = 'One quick check: tap the box below the button.';
           container.classList.add('is-interactive');
-          container.scrollIntoView?.({block: 'nearest'});
+          // Scroll only while the visitor is in the form (typing, or just pressed the button). A
+          // challenge that appears while they are still reading must not move the page on its own.
+          if (form.contains(document.activeElement)) container.scrollIntoView?.({block: 'nearest'});
         },
         'after-interactive-callback': () => {
           note.textContent = '';

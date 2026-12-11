@@ -88,7 +88,7 @@ test('form.js sends the token with the lead, asks for a tick when needed, and re
 });
 
 // Runs the page script's humanCheck() on its own, against a stub page and a stub Turnstile.
-function loadHumanCheck({hostname = 'example.netlify.app', turnstile, scriptFails = false} = {}) {
+function loadHumanCheck({hostname = 'example.netlify.app', turnstile, scriptFails = false, focusInForm = true} = {}) {
   const start = clientSource.indexOf('const TURNSTILE_LIVE_HOSTS');
   const end = clientSource.indexOf('\n}\n', clientSource.indexOf('function humanCheck(')) + 3;
   const clock = {now: 1000};
@@ -109,13 +109,18 @@ function loadHumanCheck({hostname = 'example.netlify.app', turnstile, scriptFail
   const context = {
     window, location: window.location,
     document: {
+      // A field inside the form has focus, or (focusInForm: false) the visitor is still reading.
+      activeElement: focusInForm ? 'field-in-form' : 'body',
       createElement: element,
       head: {append: script => {
         scripts.push(script.src);
         queueMicrotask(() => { if (scriptFails) script.onerror(); else { window.turnstile = turnstile; window.onTurnstileLoad(); } });
       }},
     },
-    form: {querySelector: () => ({before: (...nodes) => placed.before.push(...nodes), after: (...nodes) => placed.after.push(...nodes)})},
+    form: {
+      querySelector: () => ({before: (...nodes) => placed.before.push(...nodes), after: (...nodes) => placed.after.push(...nodes)}),
+      contains: node => node === 'field-in-form',
+    },
     // humanCheck's own waits (the 8-second wait for a token) run instantly here.
     setTimeout: callback => setImmediate(callback),
     Date: {now: () => clock.now},
@@ -163,7 +168,7 @@ test('the widget goes below the submit button, still in the form, with a note sh
   // Above the button, a challenge appearing (about 65 px) pushed the button down after the page
   // had settled: a layout shift the visitor didn't cause.
   const widget = stubWidget({tick: true, token: ''});
-  const {placed} = loadHumanCheck({turnstile: widget.turnstile});
+  const {placed} = loadHumanCheck({turnstile: widget.turnstile, focusInForm: true});
   assert.deepEqual(placed.before, []);
   assert.deepEqual(placed.after.map(el => el.className), ['lead-form-turnstile-note', 'lead-form-turnstile']);
   const [note, container] = placed.after;
@@ -177,6 +182,17 @@ test('the widget goes below the submit button, still in the form, with a note sh
   assert.equal(JSON.stringify(placed.scrolled), JSON.stringify([['lead-form-turnstile', {block: 'nearest'}]]));
   widget.options['after-interactive-callback']();
   assert.equal(note.textContent, '');
+});
+
+test('a challenge that appears while the visitor is not in the form shows the note but does not scroll the page', async () => {
+  // Scrolling on its own while someone is still reading is a layout shift they didn't cause.
+  const widget = stubWidget({tick: true, token: ''});
+  const {placed} = loadHumanCheck({turnstile: widget.turnstile, focusInForm: false});
+  await settle();
+  const [note, container] = placed.after;
+  assert.equal(note.textContent, 'One quick check: tap the box below the button.');
+  assert.ok(container.classList.contains('is-interactive'));
+  assert.deepEqual(placed.scrolled, []);
 });
 
 test('without a challenge the note stays empty and nothing scrolls', async () => {
