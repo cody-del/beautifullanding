@@ -180,11 +180,43 @@ test('the widget goes below the submit button, still in the form, with a note sh
   assert.equal(note.textContent, 'One quick check: tick the box below the button.');
   assert.ok(container.classList.contains('is-interactive'));
   assert.equal(JSON.stringify(placed.scrolled), JSON.stringify([['lead-form-turnstile', {block: 'nearest'}]]));
-  // After the tick the note changes instead of emptying, so the success box below it doesn't
-  // jump up; the widget keeps its spacing class.
+  // The challenge leaves interactive mode: "Checking…", not an empty note, so the box below
+  // doesn't jump up; the widget keeps its spacing. Cloudflare's success callback then says "Thanks".
   widget.options['after-interactive-callback']();
+  assert.equal(note.textContent, 'Checking…');
+  assert.ok(container.classList.contains('is-interactive'));
+  widget.options.callback('token-ok');
   assert.equal(note.textContent, 'Thanks — check complete.');
   assert.ok(container.classList.contains('is-interactive'));
+});
+
+test('a reset after a send, an expired token or an error clears the note and spacing; a new challenge shows the tick note again', async () => {
+  const widget = stubWidget({tick: true, token: ''});
+  const {check, placed} = loadHumanCheck({turnstile: widget.turnstile});
+  await settle();
+  const [note, container] = placed.after;
+  const cleared = () => { assert.equal(note.textContent, ''); assert.ok(!container.classList.contains('is-interactive')); };
+  widget.options['after-interactive-callback']();
+  widget.options.callback('token-ok');
+  assert.equal(note.textContent, 'Thanks — check complete.');
+  // A failed send resets the widget. The note is cleared first, so the stub's fresh token
+  // (reset() calls callback) doesn't bring "Thanks" back next to the error.
+  check.reset();
+  assert.equal(widget.resets, 1);
+  cleared();
+  widget.options['before-interactive-callback']();
+  assert.equal(note.textContent, 'One quick check: tick the box below the button.');
+  assert.ok(container.classList.contains('is-interactive'));
+  // token() swaps an expired token for a fresh one: same clearing.
+  widget.expired = true;
+  assert.equal(await check.token(), 'token-3');
+  cleared();
+  widget.options['before-interactive-callback']();
+  widget.options['expired-callback']();
+  cleared();
+  widget.options['before-interactive-callback']();
+  widget.options['error-callback']();
+  cleared();
 });
 
 test('a challenge that appears while the visitor is not in the form shows the note but does not scroll the page', async () => {
