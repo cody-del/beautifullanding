@@ -1004,7 +1004,7 @@ body{color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}a{t
   .mobile-action:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   body:has(.hardwood-form input:focus) .mobile-conversion-bar{display:none}
   .paper-hero-content{padding-top:36px;padding-bottom:36px;gap:18px}
-  .paper-hero-content .paper-eyebrow{font-size:11px;letter-spacing:.08em}
+  .paper-hero-content .paper-eyebrow{font-size:12px;letter-spacing:.08em}
   .hardwood-section{padding-block:40px}
   .hardwood-section .hardwood-eyebrow{margin-bottom:14px}
   .hardwood-made-grid,.motorized-grid,.owner-intro-grid{gap:24px}
@@ -1165,8 +1165,9 @@ body{color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}a{t
 .conversion-hero-grid .hardwood-form-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .conversion-hero-grid .hardwood-field label { margin-bottom: 5px; font-size: 14px; line-height: 1.5; }
 .conversion-hero-grid .hardwood-field input { height: 48px; padding: 11px 13px; background: #fff; border-color: #8b969f; }
-/* Lighter placeholders, so the examples don't read as typed answers. */
-.conversion-hero-grid .hardwood-field input::placeholder { color: #8a8f98; opacity: 1; }
+/* Lighter placeholders, so the examples don't read as typed answers, but still 4.69:1 on the white
+   field (WCAG 2.2 1.4.3 covers placeholder text). Typed text is #262623, 15.17:1. */
+.conversion-hero-grid .hardwood-field input::placeholder { color: #70747b; opacity: 1; }
 .conversion-hero-grid .hardwood-submit { margin-top: 18px; min-height: 52px; }
 /* Google rating beside the form, and what happens after the button. */
 .conversion-hero-grid .form-rating { margin-top: 6px; font-size: 14px; line-height: 1.5; }
