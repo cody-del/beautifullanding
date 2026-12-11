@@ -33,7 +33,11 @@
       if (!boundaryResponse.ok || !placesResponse.ok) throw new Error('Boundary unavailable');
       const [data, places] = await Promise.all([boundaryResponse.json(), placesResponse.json()]);
       if (data.features?.length !== 1 || data.features[0].geometry?.type !== 'Polygon') throw new Error('Invalid service outline');
-      const map = L.map(element, {scrollWheelZoom:false, zoomControl:true, zoomSnap:0.1, minZoom:6, maxZoom:15, attributionControl:true});
+      // On touch screens a one-finger swipe must scroll the page, not pan the
+      // map, or visitors get stuck on it above the closing quote section.
+      // Pinch, the +/- buttons and "Show full area" still work there.
+      const touchFirst = window.matchMedia?.('(pointer: coarse)').matches === true;
+      const map = L.map(element, {scrollWheelZoom:false, dragging:!touchFirst, zoomControl:true, zoomSnap:0.1, minZoom:6, maxZoom:15, attributionControl:true});
       map.attributionControl.setPrefix(false);
       map.fitBounds(L.geoJSON(data).getBounds(), {paddingTopLeft:[28,45],paddingBottomRight:[28,28],animate:false});
       const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
