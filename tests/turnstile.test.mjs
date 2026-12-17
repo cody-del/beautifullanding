@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {verifyHuman, SITEVERIFY_URL, TOKEN_FIELD} from '../netlify/lib/turnstile.mjs';
 import {createConsultationHandler} from '../netlify/lib/consultation-http.mjs';
+import {tokenOriginProblem} from '../netlify/lib/turnstile.mjs';
 
 const clientSource = readFileSync(new URL('../dist/form.js', import.meta.url), 'utf8');
 const LIVE_HOSTS = ['go.beautifulblindsandshades.com'];
@@ -31,7 +32,7 @@ test('without a secret the check is off and Cloudflare is not called', async () 
 });
 
 test('a token Cloudflare accepts passes, sent with the secret and the visitor IP', async () => {
-  const {calls, fetcher} = cloudflare({success: true});
+  const {calls, fetcher} = cloudflare({success: true, hostname: 'www.beautifulblindsandshades.com'});
   assert.equal(await verifyHuman('token-1', '1.2.3.4', {fetcher, env}), true);
   assert.equal(calls[0].url, SITEVERIFY_URL);
   assert.deepEqual(Object.fromEntries(calls[0].body), {secret: 'test-secret-not-real', response: 'token-1', remoteip: '1.2.3.4'});
@@ -271,4 +272,16 @@ test('an expired token, or one older than 270 s, is swapped for a fresh one; a n
     loaded.clock.now += age;
     assert.equal(await loaded.check.token(), expected, `age ${age}`);
   }
+});
+
+test('accepts tokens solved on beautifulblindsandshades.com, www. or go.', () => {
+  for (const hostname of ['beautifulblindsandshades.com', 'www.beautifulblindsandshades.com', 'go.beautifulblindsandshades.com', 'WWW.BEAUTIFULBLINDSANDSHADES.COM']) assert.equal(tokenOriginProblem({success: true, hostname}), null);
+});
+
+test('refuses tokens Cloudflare accepted on any other host, or with no hostname', async () => {
+  for (const hostname of ['evil.example', 'beautifulblindsandshades.com.evil.example', 'notbeautifulblindsandshades.com', undefined]) {
+    assert.match(tokenOriginProblem({success: true, hostname}), /unexpected hostname/);
+  }
+  const {fetcher} = cloudflare({success: true, hostname: 'evil.example'});
+  assert.equal(await verifyHuman('token-1', '203.0.113.1', {fetcher, env: {TURNSTILE_SECRET_KEY: 'test-secret-not-real'}}), false);
 });
