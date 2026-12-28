@@ -30,7 +30,7 @@ function setup({values = {}, respond = async () => ({ok: true, json: async () =>
   });
   const fields = [field('fullName', 'text', 'Full name'), field('phone', 'tel', 'Phone number'), field('email', 'email', 'Email address')];
   const honeypot = element({id: 'website', value: ''});
-  const button = element({disabled: false, textContent: 'Get My Free Quote'});
+  const button = element({disabled: true, textContent: 'Get My Free Quote'});
   const form = element({
     fullName: fields[0], phone: fields[1], email: fields[2], website: honeypot,
     querySelectorAll(selector) { assert.equal(selector, 'input[required]'); return fields; },
@@ -69,6 +69,14 @@ test('the page has the hidden spam field and a hidden thank-you state', () => {
   assert.match(html, /<div id="consultation-success" class="hardwood-form hardwood-form-success" role="status" tabindex="-1" hidden>/);
   assert.doesNotMatch(html, /does not send your details/);
   assert.doesNotMatch(source, /does not send your details/);
+});
+
+test('the quote button is off until form.js can handle the form', () => {
+  // Sent any earlier, the browser reloads the page with the visitor's details in its address.
+  const markup = html.slice(html.indexOf('<form id="consultation-form"'), html.indexOf('</form>'));
+  assert.match(markup, /<button[^>]*type="submit" disabled>/);
+  assert.ok(source.lastIndexOf('button.disabled = false;') > source.indexOf("form.addEventListener('submit'"));
+  assert.equal(setup().button.disabled, false);
 });
 
 test('a confirmed lead fires the conversion once, with user data first, then shows the thank-you state', async () => {
