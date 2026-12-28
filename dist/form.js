@@ -204,4 +204,8 @@ function humanCheck(form) {
       form.removeAttribute('aria-busy');
     }
   });
+  // The button is off in the HTML until this script can handle the form. Sent any earlier, the browser
+  // would load the page again with the visitor's name, phone and email in its address, which Google
+  // Analytics and Google Ads record.
+  button.disabled = false;
 })();

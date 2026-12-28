@@ -27,7 +27,7 @@ test('the name field has no example name; phone and email keep their examples', 
 
 test('the button is followed by the next step, then the privacy link', () => {
   const afterButton = form.slice(form.indexOf('type="submit"'));
-  assert.match(afterButton, /^type="submit">Get My Free Quote<\/button><p class="form-next-step">We’ll call to arrange your free in-home consultation\.<\/p><p class="hardwood-form-note form-legal">/);
+  assert.match(afterButton, /^type="submit" disabled>Get My Free Quote<\/button><p class="form-next-step">We’ll call to arrange your free in-home consultation\.<\/p><p class="hardwood-form-note form-legal">/);
   // The page does offer the free in-home consultation the line promises.
   assert.match(html, /Free in-home consultations throughout our service area/);
 });
