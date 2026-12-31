@@ -105,6 +105,20 @@ function humanCheck(form) {
   };
 }
 
+// The ad values in this page's address, which netlify/lib/consultation.mjs writes in a note on the contact.
+// Nothing is saved in the browser, and a problem here never holds up the lead. Cut to the 200
+// characters the note keeps, so a very long address can't make the request too large.
+const AD_CLICK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
+function adClick() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const found = AD_CLICK_KEYS.filter(key => params.get(key)).map(key => [key, params.get(key).slice(0, 200)]);
+    return found.length ? Object.fromEntries(found) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 (() => {
   const form = document.querySelector('#consultation-form');
   if (!form) return;
@@ -176,6 +190,7 @@ function humanCheck(form) {
       payload.elapsedMs = Math.round(performance.now());
       // This quote form does not request SMS consent. A phone number never opts a visitor into texts.
       payload.smsOptIn = false;
+      payload.adClick = adClick();
       payload['cf-turnstile-response'] = token;
       attempted = true;
       const response = await fetch('/api/consultation', {

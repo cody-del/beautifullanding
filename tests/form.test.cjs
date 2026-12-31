@@ -21,7 +21,7 @@ function element(props = {}) {
   };
 }
 
-function setup({values = {}, respond = async () => ({ok: true, json: async () => ({success: true, contactId: 'contact-1'})}), gtag = true, now = 20000, hostname = 'localhost'} = {}) {
+function setup({values = {}, respond = async () => ({ok: true, json: async () => ({success: true, contactId: 'contact-1'})}), gtag = true, now = 20000, hostname = 'localhost', search = ''} = {}) {
   const value = {fullName: 'Jane Smith', phone: '(260) 555-0123', email: 'Jane@Example.com', ...values};
   const errors = {};
   const field = (id, type, label) => element({
@@ -56,7 +56,8 @@ function setup({values = {}, respond = async () => ({ok: true, json: async () =>
     setTimeout: resolve => resolve(),
     AbortSignal: {timeout: ms => ({timeoutMs: ms})},
     TypeError, SyntaxError, Error,
-    location: {hostname},
+    location: {hostname, search},
+    URLSearchParams,
   };
   if (gtag) context.gtag = (...args) => calls.push(args);
   vm.runInNewContext(source, context);
@@ -197,4 +198,13 @@ test('the quote form submits without an SMS field and never infers text-message 
   assert.equal(page.requests.length, 1);
   assert.equal(page.requests[0].body.smsOptIn, false);
   assert.equal(page.success.hidden, false);
+});
+
+test('the form sends the known ad values from the address, and nothing when there are none', async () => {
+  const page = setup({search: '?utm_term=motorized+shades&gclid=Cj0-1&gbraid=&email=x%40example.com&utm_campaign=' + 'c'.repeat(400)});
+  await page.submit();
+  assert.deepEqual(page.requests[0].body.adClick, {utm_term: 'motorized shades', gclid: 'Cj0-1', utm_campaign: 'c'.repeat(200)});
+  const plain = setup();
+  await plain.submit();
+  assert.equal('adClick' in plain.requests[0].body, false);
 });
